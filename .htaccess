@@ -1,0 +1,27 @@
+# Bloquear listagem de diretórios
+Options -Indexes
+
+# Proteger arquivos sensíveis
+<FilesMatch "(^\.|wp-config\.php|composer\.json|package\.json)">
+  Require all denied
+</FilesMatch>
+
+# Desabilitar execução de scripts em diretórios de upload
+<Directory "/var/www/html/uploads">
+  php_flag engine off
+  RemoveHandler .php .phtml .php3
+</Directory>
+
+# Cabeçalhos de segurança
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set X-XSS-Protection "1; mode=block"
+  Header always set Referrer-Policy "no-referrer-when-downgrade"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; object-src 'none'; frame-ancestors 'none';"
+  Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+</IfModule>
+
+# Bloquear user-agents comuns de scanners (exemplo simples)
+SetEnvIfNoCase User-Agent "masscan|nikto|sqlmap|fimap" bad_bot
+Deny from env=bad_bot
